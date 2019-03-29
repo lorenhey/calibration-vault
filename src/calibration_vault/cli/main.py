@@ -48,14 +48,34 @@ def ingest(path: str, vault_dir: str = "."):
 def match(light_path: str, vault_dir: str = "."):
     """Find compatible masters for a given light frame."""
     try:
+        from calibration_vault.db.models import MasterFrame
+        from calibration_vault.core.compatibility import CompatibilityEngine, MatchPolicy
+        
         vault = Vault.open(vault_dir)
         meta = extract_metadata(light_path)
         
         console.print("[bold cyan]Target Light Frame:[/bold cyan]")
         console.print(f"Camera: {meta.model} (Gain: {meta.gain}, Offset: {meta.offset}, Exp: {meta.exposure}s, Temp: {meta.temperature_actual}°C)")
         
-        # In a real app we query DB. For now, this is a placeholder.
-        console.print("\n[yellow]Querying DB for candidate masters... (Not fully implemented in CLI yet)[/yellow]")
+        with vault.SessionLocal() as session:
+            candidate_darks = session.query(MasterFrame).filter(MasterFrame.frame_type == 'DARK').all()
+            
+            engine = CompatibilityEngine(MatchPolicy())
+            results = engine.find_compatible_darks(meta, candidate_darks)
+            
+            if not results:
+                 console.print("\n[yellow]No compatible master darks found.[/yellow]")
+            else:
+                 table = Table(title="Compatible Master Darks")
+                 table.add_column("ID")
+                 table.add_column("Exposure")
+                 table.add_column("Temp")
+                 table.add_column("Score")
+                 
+                 for dark, res in results:
+                     table.add_row(dark.id, f"{dark.exposure}s", f"{dark.temperature_actual}°C", f"{res.score}")
+                 console.print(table)
+                 
     except Exception as e:
          console.print(f"[red]Error: {e}[/red]")
 
@@ -98,6 +118,56 @@ def demo(path: str = "./demo_vault"):
             vault.ingest_file(str(filename))
             
     console.print("[green]Demo vault ready.[/green]")
+
+@app.command()
+def build_master(frame_type: str = "dark", vault_dir: str = "."):
+    """Build a master frame from all available raw frames of a given type."""
+    from calibration_vault.core.master_build import build_master_dark
+    from calibration_vault.db.models import RawFrame, MasterFrame, FrameType
+    import hashlib
+    from datetime import datetime
+    import uuid
+    
+    try:
+        vault = Vault.open(vault_dir)
+        with vault.SessionLocal() as session:
+            # Simple grouping by exposure for demo
+            raw_frames = session.query(RawFrame).all() # Just all darks
+            if not raw_frames:
+                console.print(f"[yellow]No raw frames found.[/yellow]")
+                return
+                
+            paths = [f.original_path for f in raw_frames]
+            master_id = f"MD-{uuid.uuid4().hex[:6].upper()}"
+            master_path = Path(vault_dir) / "masters" / f"{master_id}.fit"
+            master_path.parent.mkdir(parents=True, exist_ok=True)
+            
+            console.print(f"Building master {master_id} from {len(paths)} frames...")
+            build_master_dark(paths, str(master_path))
+            
+            # create DB entry
+            from calibration_vault.core.hashing import calculate_file_hash
+            m = MasterFrame(
+                id=master_id,
+                file_hash=calculate_file_hash(str(master_path)),
+                path=str(master_path),
+                frame_type='DARK',
+                camera_id=raw_frames[0].camera_id,
+                exposure=raw_frames[0].exposure,
+                temperature_actual=sum([f.temperature_actual for f in raw_frames if f.temperature_actual])/len(raw_frames),
+                gain=raw_frames[0].gain,
+                offset=raw_frames[0].offset,
+                binning_x=1, binning_y=1,
+                combination_method="median",
+                rejection_method="none",
+                num_frames=len(raw_frames),
+                created_at=datetime.utcnow()
+            )
+            session.add(m)
+            session.commit()
+            console.print(f"[green]Master {master_id} created and registered successfully.[/green]")
+    except Exception as e:
+         console.print(f"[red]Error: {e}[/red]")
 
 if __name__ == "__main__":
     app()
