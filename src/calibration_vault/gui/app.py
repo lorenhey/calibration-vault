@@ -6,7 +6,7 @@ from calibration_vault.db.models import RawFrame, Camera
 
 st.set_page_config(page_title="Calibration Vault", layout="wide")
 
-st.title("🌌 Calibration Vault")
+st.title("Calibration Vault")
 st.markdown("A reproducible vault for astronomical calibration frames.")
 
 vault_dir = st.sidebar.text_input("Vault Directory", value=".")
