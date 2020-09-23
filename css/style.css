@@ -218,6 +218,15 @@ code {
   gap: 8px;
 }
 
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 14px;
+}
+
+.lang-switcher,
 .theme-switcher {
   display: inline-flex;
   align-items: center;
@@ -230,6 +239,7 @@ code {
   margin-right: 8px;
 }
 
+.lang-btn,
 .theme-btn {
   appearance: none;
   background: var(--bg);
@@ -242,14 +252,17 @@ code {
   cursor: pointer;
 }
 
+.lang-btn:first-of-type,
 .theme-btn:first-of-type {
   margin-left: 0;
 }
 
+.lang-btn:hover,
 .theme-btn:hover {
   background: var(--bg-hover);
 }
 
+.lang-btn[aria-pressed="true"],
 .theme-btn[aria-pressed="true"] {
   background: var(--btn-primary-bg);
   color: var(--btn-primary-fg);
@@ -768,6 +781,10 @@ code {
 
   .masthead-controls {
     align-items: flex-start;
+  }
+
+  .controls-row {
+    justify-content: flex-start;
   }
 
   .workspace {

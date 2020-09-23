@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="system">
+<html lang="es" data-theme="system">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>calibration-vault — Astronomical Calibration Compatibility &amp; Coverage Ledger</title>
-  <meta name="description" content="Deterministic compatibility engine, coverage matrix, optical epoch tracking, and lockfile generator for astronomical calibration frames.">
+  <title>calibration-vault — Registro de compatibilidad y cobertura de calibración astronómica</title>
+  <meta name="description" content="Motor determinístico de compatibilidad, matriz de cobertura, seguimiento de épocas ópticas y generador de lockfiles para frames de calibración astronómica. / Deterministic compatibility engine, coverage matrix, optical epoch tracking, and lockfile generator for astronomical calibration frames.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' fill='%23ffffff' stroke='%23000000' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23000000' stroke-width='2'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23000000' stroke-width='1.5'/%3E%3Cline x1='4' y1='16' x2='28' y2='16' stroke='%23000000' stroke-width='1.5'/%3E%3C/svg%3E">
   <script>
     (function () {
@@ -13,8 +13,12 @@
         if (saved === 'dark' || saved === 'light' || saved === 'system') {
           document.documentElement.setAttribute('data-theme', saved);
         }
+        var savedLang = localStorage.getItem('calvault-lang');
+        if (savedLang === 'es' || savedLang === 'en') {
+          document.documentElement.setAttribute('lang', savedLang);
+        }
       } catch (e) {
-        // Storage disabled; fall back to system theme
+        // Storage disabled; fall back to defaults
       }
     })();
   </script>
@@ -28,19 +32,26 @@
       <div class="masthead-title">
         <div class="title-row">
           <h1>calibration-vault</h1>
-          <span class="version-tag">v2.0.0</span>
+          <span class="version-tag">v0.6.0</span>
         </div>
-        <p class="subtitle">Deterministic compatibility, optical epoch provenance, and coverage analysis for astronomical calibration frames.</p>
+        <p class="subtitle" data-i18n="subtitle">Compatibilidad determinística, procedencia por época óptica y análisis de cobertura para frames de calibración astronómica.</p>
       </div>
 
       <div class="masthead-controls">
-        <div class="theme-switcher" role="group" aria-label="Color theme">
-          <span class="theme-label">Theme:</span>
-          <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true">System</button>
-          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
-          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+        <div class="controls-row">
+          <div class="lang-switcher" role="group" aria-label="Idioma" data-i18n-aria-label="langGroupAria">
+            <span class="theme-label" data-i18n="langLabel">Idioma:</span>
+            <button type="button" class="lang-btn" data-lang-choice="es" aria-pressed="true">ES</button>
+            <button type="button" class="lang-btn" data-lang-choice="en" aria-pressed="false">EN</button>
+          </div>
+          <div class="theme-switcher" role="group" aria-label="Tema de color" data-i18n-aria-label="themeGroupAria">
+            <span class="theme-label" data-i18n="themeLabel">Tema:</span>
+            <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true" data-i18n="themeSystem">Sistema</button>
+            <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false" data-i18n="themeDark">Oscuro</button>
+            <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false" data-i18n="themeLight">Claro</button>
+          </div>
         </div>
-        <a class="repo-link" href="https://github.com/lorenhey/calibration-vault" target="_blank" rel="noopener">Repository on GitHub</a>
+        <a class="repo-link" href="https://github.com/lorenhey/calibration-vault" target="_blank" rel="noopener" data-i18n="repoLink">Repositorio en GitHub</a>
       </div>
     </header>
 
@@ -48,55 +59,55 @@
     <div class="workspace">
 
       <!-- Left Index Rail -->
-      <aside class="sidebar" aria-label="Session and section index">
+      <aside class="sidebar" aria-label="Índice de sesión y secciones" data-i18n-aria-label="sidebarAria">
         <fieldset class="session-fieldset">
-          <legend>Active Session</legend>
-          <label for="select-session-preset" class="sr-only">Select session scenario</label>
+          <legend data-i18n="activeSessionLegend">Sesión activa</legend>
+          <label for="select-session-preset" class="sr-only" data-i18n="selectSessionSr">Seleccionar escenario de sesión</label>
           <select id="select-session-preset">
-            <option value="m31_partial">M31 Andromeda (184)</option>
-            <option value="rosette_epoch_rotator">Rosette Nebula (120)</option>
-            <option value="m42_full">M42 Orion (60)</option>
+            <option value="m31_partial" data-i18n="presetM31">M31 Andrómeda (184)</option>
+            <option value="rosette_epoch_rotator" data-i18n="presetRosette">Nebulosa Roseta (120)</option>
+            <option value="m42_full" data-i18n="presetM42">M42 Orión (60)</option>
           </select>
           <p class="session-caption" id="lbl-session-desc"></p>
         </fieldset>
 
-        <section class="sidebar-summary" aria-label="Session coverage summary">
-          <h2>Session Tally</h2>
+        <section class="sidebar-summary" aria-label="Resumen de cobertura de la sesión" data-i18n-aria-label="summaryAria">
+          <h2 data-i18n="sessionTallyHeading">Resumen de sesión</h2>
           <dl class="summary-list">
             <div class="summary-row">
-              <dt>Lights</dt>
+              <dt data-i18n="tallyLights">Lights</dt>
               <dd class="mono" id="lbl-total-lights">0</dd>
             </div>
             <div class="summary-row">
-              <dt>Covered</dt>
+              <dt data-i18n="tallyCovered">Cubiertos</dt>
               <dd class="mono status-ok" id="lbl-covered-lights">0</dd>
             </div>
             <div class="summary-row">
-              <dt>Missing</dt>
+              <dt data-i18n="tallyMissing">Faltantes</dt>
               <dd class="mono" id="lbl-missing-lights">0</dd>
             </div>
             <div class="summary-row">
-              <dt>Coverage</dt>
+              <dt data-i18n="tallyCoverage">Cobertura</dt>
               <dd class="mono" id="lbl-coverage-pct">0.0%</dd>
             </div>
             <div class="summary-row">
-              <dt>Dark &Delta;T limit</dt>
+              <dt data-i18n-html="tallyDarkLimitHtml">Límite &Delta;T dark</dt>
               <dd class="mono" id="lbl-policy-deltat">1.0 &deg;C</dd>
             </div>
           </dl>
           <p class="tally-state" id="session-status-line"></p>
         </section>
 
-        <nav class="index-nav" aria-label="Sections">
-          <h2>Sections</h2>
+        <nav class="index-nav" aria-label="Secciones" data-i18n-aria-label="navAria">
+          <h2 data-i18n="navSectionsHeading">Secciones</h2>
           <ul>
-            <li><button type="button" class="nav-link active" data-section="coverage">1. Coverage &amp; Plan</button></li>
-            <li><button type="button" class="nav-link" data-section="explanations">2. Match Explanations</button></li>
-            <li><button type="button" class="nav-link" data-section="masters">3. Vault Masters</button></li>
-            <li><button type="button" class="nav-link" data-section="policy">4. Matching Policy</button></li>
-            <li><button type="button" class="nav-link" data-section="tolerance">5. Thermal &amp; Flat Model</button></li>
-            <li><button type="button" class="nav-link" data-section="lockfile">6. Calibration Lockfile</button></li>
-            <li><button type="button" class="nav-link" data-section="cli">7. CLI &amp; Architecture</button></li>
+            <li><button type="button" class="nav-link active" data-section="coverage" data-i18n="navCoverage">1. Cobertura y plan</button></li>
+            <li><button type="button" class="nav-link" data-section="explanations" data-i18n="navExplanations">2. Explicación de compatibilidad</button></li>
+            <li><button type="button" class="nav-link" data-section="masters" data-i18n="navMasters">3. Masters en bóveda</button></li>
+            <li><button type="button" class="nav-link" data-section="policy" data-i18n="navPolicy">4. Política de compatibilidad</button></li>
+            <li><button type="button" class="nav-link" data-section="tolerance" data-i18n="navTolerance">5. Modelo térmico y de flats</button></li>
+            <li><button type="button" class="nav-link" data-section="lockfile" data-i18n="navLockfile">6. Lockfile de calibración</button></li>
+            <li><button type="button" class="nav-link" data-section="cli" data-i18n="navCli">7. CLI y arquitectura</button></li>
           </ul>
         </nav>
       </aside>
@@ -106,32 +117,32 @@
 
         <!-- Section 1: Coverage & Acquisition Plan -->
         <section class="view-pane active" id="pane-coverage" aria-labelledby="heading-coverage">
-          <h2 id="heading-coverage">1. Session Coverage &amp; Acquisition Plan</h2>
+          <h2 id="heading-coverage" data-i18n="headingCoverage">1. Cobertura de sesión y plan de adquisición</h2>
 
           <div class="policy-inline">
-            <span><strong>Active policy:</strong> <span id="lbl-policy-summary"></span></span>
-            <button type="button" class="link-btn" data-jump="policy">Edit policy</button>
+            <span><strong data-i18n="activePolicyLabel">Política activa:</strong> <span id="lbl-policy-summary"></span></span>
+            <button type="button" class="link-btn" data-jump="policy" data-i18n="editPolicyBtn">Editar política</button>
           </div>
 
-          <h3>Coverage Breakdown by Light Group</h3>
-          <p class="section-lead">
-            A light frame is covered only when the vault holds both a compatible Master Dark (matching camera, gain, offset, binning, exposure, and temperature within policy) and a compatible Master Flat (matching camera, filter, binning, optical epoch, and rotator alignment).
+          <h3 data-i18n="coverageBreakdownHeading">Desglose de cobertura por grupo de lights</h3>
+          <p class="section-lead" data-i18n="coverageBreakdownLead">
+            Un frame light queda cubierto únicamente cuando la bóveda cuenta con un Master Dark compatible (misma cámara, ganancia, offset, binning, exposición y temperatura dentro de política) y un Master Flat compatible (misma cámara, filtro, binning, época óptica y alineación de rotador).
           </p>
 
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th scope="col">Target</th>
-                  <th scope="col">Filter</th>
-                  <th scope="col" class="num">Exp</th>
-                  <th scope="col" class="num">Temp</th>
-                  <th scope="col" class="num">Epoch / Rot</th>
-                  <th scope="col" class="num">Lights</th>
-                  <th scope="col">Master Dark</th>
-                  <th scope="col">Master Flat</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Audit</th>
+                  <th scope="col" data-i18n="thTarget">Objeto</th>
+                  <th scope="col" data-i18n="thFilter">Filtro</th>
+                  <th scope="col" class="num" data-i18n="thExp">Exp.</th>
+                  <th scope="col" class="num" data-i18n="thTemp">Temp.</th>
+                  <th scope="col" class="num" data-i18n="thEpochRot">Época / Rot.</th>
+                  <th scope="col" class="num" data-i18n="thLights">Lights</th>
+                  <th scope="col" data-i18n="thMasterDark">Master Dark</th>
+                  <th scope="col" data-i18n="thMasterFlat">Master Flat</th>
+                  <th scope="col" data-i18n="thStatus">Estado</th>
+                  <th scope="col" data-i18n="thAudit">Auditoría</th>
                 </tr>
               </thead>
               <tbody id="coverage-groups-body">
@@ -140,20 +151,20 @@
             </table>
           </div>
 
-          <h3>Missing Calibration Acquisition Plan</h3>
-          <p class="section-lead">
-            Missing master frames ordered by number of affected light frames.
+          <h3 data-i18n="planHeading">Plan de adquisición de calibraciones faltantes</h3>
+          <p class="section-lead" data-i18n="planLead">
+            Frames master faltantes ordenados por cantidad de frames light afectados.
           </p>
 
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th scope="col">Required Calibration</th>
-                  <th scope="col">Type</th>
-                  <th scope="col">Priority</th>
-                  <th scope="col" class="num">Affected Lights</th>
-                  <th scope="col">Recommended Action</th>
+                  <th scope="col" data-i18n="thRequiredCal">Calibración requerida</th>
+                  <th scope="col" data-i18n="thType">Tipo</th>
+                  <th scope="col" data-i18n="thPriority">Prioridad</th>
+                  <th scope="col" class="num" data-i18n="thAffectedLights">Lights afectados</th>
+                  <th scope="col" data-i18n="thRecommendedAction">Acción recomendada</th>
                 </tr>
               </thead>
               <tbody id="plan-table-body">
@@ -165,13 +176,13 @@
 
         <!-- Section 2: Match Explanations (Why / Why Not) -->
         <section class="view-pane" id="pane-explanations" aria-labelledby="heading-explanations">
-          <h2 id="heading-explanations">2. Compatibility Explanations (Why / Why Not)</h2>
-          <p class="section-lead">
-            Inspect the deterministic decision and physical rationale for every candidate master in the vault against a specific light frame group from the active session.
+          <h2 id="heading-explanations" data-i18n="headingExplanations">2. Explicación de compatibilidad (por qué sí / por qué no)</h2>
+          <p class="section-lead" data-i18n="explanationsLead">
+            Inspeccioná la decisión determinística y el fundamento físico para cada master candidato de la bóveda frente a un grupo específico de lights de la sesión activa.
           </p>
 
           <div class="inline-control">
-            <label for="select-light-group">Light frame group:</label>
+            <label for="select-light-group" data-i18n="lightGroupLabel">Grupo de lights:</label>
             <select id="select-light-group"></select>
           </div>
 
@@ -179,16 +190,16 @@
             <!-- Populated by app.js -->
           </dl>
 
-          <h3>Candidate Masters Evaluation</h3>
+          <h3 data-i18n="candidateMastersHeading">Evaluación de masters candidatos</h3>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th scope="col">Master ID</th>
-                  <th scope="col">Type</th>
-                  <th scope="col">Parameters</th>
-                  <th scope="col">Decision</th>
-                  <th scope="col">Reason &amp; Warnings</th>
+                  <th scope="col" data-i18n="thMasterId">ID del master</th>
+                  <th scope="col" data-i18n="thType">Tipo</th>
+                  <th scope="col" data-i18n="thParams">Parámetros</th>
+                  <th scope="col" data-i18n="thDecision">Decisión</th>
+                  <th scope="col" data-i18n="thReasonWarnings">Motivo y advertencias</th>
                 </tr>
               </thead>
               <tbody id="explanations-table-body">
@@ -200,25 +211,25 @@
 
         <!-- Section 3: Vault Masters Inventory -->
         <section class="view-pane" id="pane-masters" aria-labelledby="heading-masters">
-          <h2 id="heading-masters">3. Vault Master Frames Inventory</h2>
-          <p class="section-lead">
-            Immutable master frames indexed in the active vault scenario. Fields that do not apply to a given frame type or are absent in FITS headers are shown as <code>&mdash;</code> rather than inferred.
+          <h2 id="heading-masters" data-i18n="headingMasters">3. Inventario de frames master en bóveda</h2>
+          <p class="section-lead" data-i18n-html="mastersLeadHtml">
+            Frames master inmutables indexados en el escenario de bóveda activo. Los campos que no aplican a un tipo de frame o están ausentes en los headers FITS se muestran como <code>&mdash;</code> en lugar de inferirse.
           </p>
 
           <div class="table-wrap">
             <table class="data-table data-table--compact">
               <thead>
                 <tr>
-                  <th scope="col">Master ID</th>
-                  <th scope="col">Type</th>
-                  <th scope="col">Camera</th>
-                  <th scope="col" class="num">Gain / Off</th>
-                  <th scope="col" class="num">Bin</th>
-                  <th scope="col" class="num">Exp</th>
-                  <th scope="col" class="num">Temp</th>
-                  <th scope="col">Filter</th>
-                  <th scope="col" class="num">Epoch</th>
-                  <th scope="col" class="num">Rot</th>
+                  <th scope="col" data-i18n="thMasterId">ID del master</th>
+                  <th scope="col" data-i18n="thType">Tipo</th>
+                  <th scope="col" data-i18n="thCamera">Cámara</th>
+                  <th scope="col" class="num" data-i18n="thGainOff">Gan. / Off.</th>
+                  <th scope="col" class="num" data-i18n="thBin">Bin.</th>
+                  <th scope="col" class="num" data-i18n="thExp">Exp.</th>
+                  <th scope="col" class="num" data-i18n="thTemp">Temp.</th>
+                  <th scope="col" data-i18n="thFilter">Filtro</th>
+                  <th scope="col" class="num" data-i18n="thEpoch">Época</th>
+                  <th scope="col" class="num" data-i18n="thRot">Rot.</th>
                 </tr>
               </thead>
               <tbody id="masters-table-body">
@@ -230,87 +241,87 @@
 
         <!-- Section 4: Matching Policy -->
         <section class="view-pane" id="pane-policy" aria-labelledby="heading-policy">
-          <h2 id="heading-policy">4. Compatibility Matching Policy</h2>
-          <p class="section-lead">
-            Configure strictness rules for dark, flat, and bias matching. Changes recalculate session coverage, acquisition plan, match explanations, and lockfile output immediately.
+          <h2 id="heading-policy" data-i18n="headingPolicy">4. Política de compatibilidad</h2>
+          <p class="section-lead" data-i18n="policyLead">
+            Configurá las reglas de exigencia para emparejamiento de darks, flats y bias. Los cambios recalculan de inmediato la cobertura de sesión, el plan de adquisición, las explicaciones y el lockfile.
           </p>
 
           <div class="toolbar">
-            <button type="button" class="btn" id="btn-policy-strict">Strict defaults (&Delta;T &le; 1.0 &deg;C)</button>
-            <button type="button" class="btn" id="btn-policy-practical">Practical (&Delta;T &le; 2.0 &deg;C)</button>
+            <button type="button" class="btn" id="btn-policy-strict" data-i18n-html="btnPolicyStrictHtml">Valores estrictos (&Delta;T &le; 1.0 &deg;C)</button>
+            <button type="button" class="btn" id="btn-policy-practical" data-i18n-html="btnPolicyPracticalHtml">Práctica (&Delta;T &le; 2.0 &deg;C)</button>
           </div>
 
           <fieldset class="form-fieldset">
-            <legend>Hard Compatibility Constraints</legend>
+            <legend data-i18n="hardConstraintsLegend">Restricciones estrictas de compatibilidad</legend>
             <label class="check-row">
               <input type="checkbox" id="chk-exact-camera" checked>
-              <span><strong>Require exact camera identity:</strong> reject masters acquired with a different camera model or sensor.</span>
+              <span data-i18n-html="chkExactCameraHtml"><strong>Exigir cámara exacta:</strong> rechazar masters adquiridos con un modelo de cámara o sensor distinto.</span>
             </label>
             <label class="check-row">
               <input type="checkbox" id="chk-exact-gain" checked>
-              <span><strong>Require exact gain:</strong> do not mix different gain settings (e.g. Gain 0 vs Gain 100) for darks or biases.</span>
+              <span data-i18n-html="chkExactGainHtml"><strong>Exigir ganancia exacta:</strong> no mezclar distintos ajustes de ganancia (p. ej. Ganancia 0 vs Ganancia 100) en darks o bias.</span>
             </label>
             <label class="check-row">
               <input type="checkbox" id="chk-exact-offset" checked>
-              <span><strong>Require exact offset:</strong> reject masters when black-level pedestal offset differs.</span>
+              <span data-i18n-html="chkExactOffsetHtml"><strong>Exigir offset exacto:</strong> rechazar masters cuando difiere el pedestal de nivel de negro.</span>
             </label>
             <label class="check-row">
               <input type="checkbox" id="chk-exact-binning" checked>
-              <span><strong>Require exact binning:</strong> disallow matching 1&times;1 lights with 2&times;2 masters.</span>
+              <span data-i18n-html="chkExactBinningHtml"><strong>Exigir binning exacto:</strong> impedir emparejar lights 1&times;1 con masters 2&times;2.</span>
             </label>
             <label class="check-row">
               <input type="checkbox" id="chk-exact-exp" checked>
-              <span><strong>Require exact dark exposure:</strong> prohibit automatic dark scaling, which introduces amp-glow residuals on CMOS sensors.</span>
+              <span data-i18n-html="chkExactExpHtml"><strong>Exigir exposición exacta en darks:</strong> prohibir el escalado automático de darks, que introduce residuos de amp glow en sensores CMOS.</span>
             </label>
             <label class="check-row">
               <input type="checkbox" id="chk-optical-epoch" checked>
-              <span><strong>Enforce optical epoch &amp; rotator alignment:</strong> invalidate flats captured before camera rotation, disassembly, or optical train changes.</span>
+              <span data-i18n-html="chkOpticalEpochHtml"><strong>Exigir época óptica y alineación de rotador:</strong> invalidar flats capturados antes de rotar la cámara, desarmar o modificar el tren óptico.</span>
             </label>
           </fieldset>
 
           <fieldset class="form-fieldset">
-            <legend>Numeric Tolerances</legend>
+            <legend data-i18n="numericTolerancesLegend">Tolerancias numéricas</legend>
             <div class="range-row">
               <div class="range-header">
-                <label for="slider-max-temp">Maximum dark temperature delta (&Delta;T<sub>max</sub>)</label>
+                <label for="slider-max-temp" data-i18n-html="maxTempLabelHtml">Diferencia térmica máxima para darks (&Delta;T<sub>max</sub>)</label>
                 <output class="mono" id="val-max-temp" for="slider-max-temp">1.0 &deg;C</output>
               </div>
               <input type="range" id="slider-max-temp" min="0.1" max="5.0" value="1.0" step="0.1">
-              <p class="field-help">Conservative baseline for regulated cooled cameras: &le; 1.0 &deg;C. Not a universal law; adjust to your sensor's measured dark current.</p>
+              <p class="field-help" data-i18n="maxTempHelp">Referencia conservadora para cámaras refrigeradas reguladas: ≤ 1.0 °C. No es una ley universal; ajustala según la corriente oscura medida de tu sensor.</p>
             </div>
 
             <div class="range-row">
               <div class="range-header">
-                <label for="slider-max-rot">Maximum flat rotator angle delta (&Delta;&theta;<sub>max</sub>)</label>
+                <label for="slider-max-rot" data-i18n-html="maxRotLabelHtml">Diferencia angular máxima de rotador para flats (&Delta;&theta;<sub>max</sub>)</label>
                 <output class="mono" id="val-max-rot" for="slider-max-rot">2.0&deg;</output>
               </div>
               <input type="range" id="slider-max-rot" min="0.5" max="15.0" value="2.0" step="0.5">
-              <p class="field-help">Evaluated when both light and flat frames record rotator angle within the same optical epoch.</p>
+              <p class="field-help" data-i18n="maxRotHelp">Se evalúa cuando tanto el light como el flat registran ángulo de rotador dentro de la misma época óptica.</p>
             </div>
           </fieldset>
 
           <p class="policy-impact" id="lbl-policy-impact"></p>
 
           <details class="tech-details">
-            <summary>Physical rationale behind default constraints</summary>
-            <p>
-              Many cooled CMOS sensors exhibit non-linear amp glow and fixed-pattern structure that do not scale linearly with exposure duration. Likewise, a flat frame taken one day earlier can be invalid if the camera was rotated or removed for cleaning, whereas an older flat remains valid if the optical train and dust geometry did not change. Matching therefore relies on physical state and configuration epochs rather than file age alone.
+            <summary data-i18n="policyRationaleSummary">Fundamento físico de las restricciones por defecto</summary>
+            <p data-i18n="policyRationaleBody">
+              Muchos sensores CMOS refrigerados presentan amp glow no lineal y ruido de patrón fijo que no escalan linealmente con el tiempo de exposición. Del mismo modo, un flat tomado el día anterior puede quedar invalidado si se rotó o desmontó la cámara para limpieza, mientras que un flat más antiguo sigue siendo válido si el tren óptico y la geometría del polvo no cambiaron. Por eso el emparejamiento se basa en estado físico y épocas de configuración, no solo en la antigüedad del archivo.
             </p>
           </details>
         </section>
 
         <!-- Section 5: Thermal Dark-Current & Optical Mismatch Model -->
         <section class="view-pane" id="pane-tolerance" aria-labelledby="heading-tolerance">
-          <h2 id="heading-tolerance">5. Thermal Dark-Current &amp; Optical Mismatch Model</h2>
-          <p class="section-lead">
-            Reference calculation showing the quantitative residual introduced by temperature mismatch, gain/offset scaling mismatch, or optical-epoch rotation error during calibration <code>(L &minus; D) / F</code>. Model parameters are indicative (reference dark current 0.005 e<sup>&minus;</sup>/px/s at &minus;10 &deg;C, doubling every 6.5 &deg;C; corner illumination 0.68 relative to optical axis) and do not replace empirical sensor characterization.
+          <h2 id="heading-tolerance" data-i18n="headingTolerance">5. Modelo térmico de corriente oscura y desajuste óptico</h2>
+          <p class="section-lead" data-i18n-html="toleranceLeadHtml">
+            Cálculo de referencia que muestra el residuo cuantitativo introducido por diferencia térmica, discrepancia de ganancia/offset o error de rotación de época óptica durante la calibración <code>(L &minus; D) / F</code>. Los parámetros del modelo son indicativos (corriente oscura de referencia 0.005 e<sup>&minus;</sup>/px/s a &minus;10 &deg;C, duplicándose cada 6.5 &deg;C; iluminación de esquina 0.68 respecto del eje óptico) y no reemplazan la caracterización empírica del sensor.
           </p>
 
           <fieldset class="form-fieldset">
-            <legend>Input Parameters</legend>
+            <legend data-i18n="inputParamsLegend">Parámetros de entrada</legend>
             <div class="range-row">
               <div class="range-header">
-                <label for="slider-sim-exp">Light frame exposure (t<sub>exp</sub>)</label>
+                <label for="slider-sim-exp" data-i18n-html="simExpLabelHtml">Exposición del frame light (t<sub>exp</sub>)</label>
                 <output class="mono" id="lbl-sim-exp" for="slider-sim-exp">300 s</output>
               </div>
               <input type="range" id="slider-sim-exp" min="10" max="600" value="300" step="10">
@@ -318,7 +329,7 @@
 
             <div class="range-row">
               <div class="range-header">
-                <label for="slider-sim-temp">Light sensor temperature (T<sub>light</sub>)</label>
+                <label for="slider-sim-temp" data-i18n-html="simTempLabelHtml">Temperatura del sensor en light (T<sub>light</sub>)</label>
                 <output class="mono" id="lbl-sim-temp" for="slider-sim-temp">-10.0 &deg;C</output>
               </div>
               <input type="range" id="slider-sim-temp" min="-25" max="15" value="-10" step="0.5">
@@ -326,7 +337,7 @@
 
             <div class="range-row">
               <div class="range-header">
-                <label for="slider-dark-temp">Master dark temperature (T<sub>dark</sub>)</label>
+                <label for="slider-dark-temp" data-i18n-html="darkTempLabelHtml">Temperatura del master dark (T<sub>dark</sub>)</label>
                 <output class="mono" id="lbl-dark-temp" for="slider-dark-temp">-10.0 &deg;C</output>
               </div>
               <input type="range" id="slider-dark-temp" min="-25" max="15" value="-10" step="0.5">
@@ -334,55 +345,55 @@
 
             <label class="check-row">
               <input type="checkbox" id="chk-sim-gain-mismatch">
-              <span>Simulate gain / offset conversion mismatch (erroneous e<sup>&minus;</sup>/ADU pedestal scaling)</span>
+              <span data-i18n-html="simGainCheckHtml">Simular discrepancia de ganancia / offset (escalado erróneo de pedestal en e<sup>&minus;</sup>/ADU)</span>
             </label>
             <label class="check-row">
               <input type="checkbox" id="chk-sim-epoch-mismatch">
-              <span>Simulate optical epoch / rotator mismatch (shifted dust pattern and vignetting)</span>
+              <span data-i18n="simEpochCheck">Simular discrepancia de época óptica / rotador (patrón de polvo y viñeteado desplazados)</span>
             </label>
           </fieldset>
 
-          <h3>Computed Residuals</h3>
+          <h3 data-i18n="computedResidualsHeading">Residuos calculados</h3>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th scope="col">Quantity</th>
-                  <th scope="col" class="num">Value</th>
-                  <th scope="col">Notes</th>
+                  <th scope="col" data-i18n="thQuantity">Magnitud</th>
+                  <th scope="col" class="num" data-i18n="thValue">Valor</th>
+                  <th scope="col" data-i18n="thNotes">Notas</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>Temperature delta <span class="nowrap">|T<sub>light</sub> &minus; T<sub>dark</sub>|</span></td>
+                  <td data-i18n-html="resTempDeltaLabelHtml">Diferencia térmica <span class="nowrap">|T<sub>light</sub> &minus; T<sub>dark</sub>|</span></td>
                   <td class="num mono" id="val-sim-deltat">0.0 &deg;C</td>
-                  <td>Compared against thermal tolerance (&le; 1.0 &deg;C nominal reference)</td>
+                  <td data-i18n-html="resTempDeltaNoteHtml">Comparada con la tolerancia térmica (&le; 1.0 &deg;C de referencia nominal)</td>
                 </tr>
                 <tr>
-                  <td>Light dark-current rate</td>
+                  <td data-i18n="resLightRateLabel">Tasa de corriente oscura del light</td>
                   <td class="num mono" id="val-sim-light-rate">0.0050 e<sup>&minus;</sup>/px/s</td>
-                  <td>Integrated dark signal: <span class="mono" id="val-sim-light-sig">1.50 e<sup>&minus;</sup>/px</span></td>
+                  <td><span data-i18n="resLightSigPrefix">Señal oscura integrada:</span> <span class="mono" id="val-sim-light-sig">1.50 e<sup>&minus;</sup>/px</span></td>
                 </tr>
                 <tr>
-                  <td>Master dark rate (applied)</td>
+                  <td data-i18n="resDarkRateLabel">Tasa del master dark (aplicada)</td>
                   <td class="num mono" id="val-sim-dark-rate">0.0050 e<sup>&minus;</sup>/px/s</td>
-                  <td>Subtracted signal: <span class="mono" id="val-sim-dark-sig">1.50 e<sup>&minus;</sup>/px</span></td>
+                  <td><span data-i18n="resDarkSigPrefix">Señal sustraída:</span> <span class="mono" id="val-sim-dark-sig">1.50 e<sup>&minus;</sup>/px</span></td>
                 </tr>
                 <tr>
-                  <td>Dark-current residual (light &minus; dark)</td>
+                  <td data-i18n="resDarkResidualLabel">Residuo de corriente oscura (light − dark)</td>
                   <td class="num mono" id="val-sim-residual">0.00 e<sup>&minus;</sup>/px</td>
-                  <td>Positive: under-subtraction (hot pixels remain); negative: over-subtraction (dark clipping)</td>
+                  <td data-i18n="resDarkResidualNote">Positivo: sub-sustracción (quedan píxeles calientes); negativo: sobre-sustracción (recorte de negros)</td>
                 </tr>
                 <tr>
-                  <td>Post-division flat uniformity ratio</td>
+                  <td data-i18n="resFlatRatioLabel">Relación de uniformidad tras división por flat</td>
                   <td class="num mono" id="val-sim-flat-ratio">1.00</td>
-                  <td>1.00 indicates clean flat division; &lt; 1.00 indicates residual vignetting / inverted dust rings</td>
+                  <td data-i18n="resFlatRatioNote">1.00 indica división limpia de flat; &lt; 1.00 indica viñeteado residual / anillos de polvo invertidos</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <h3>Diagnostic Findings</h3>
+          <h3 data-i18n="diagnosticFindingsHeading">Hallazgos diagnósticos</h3>
           <ul class="findings-list" id="sim-issues-list">
             <!-- Populated by app.js -->
           </ul>
@@ -390,62 +401,62 @@
 
         <!-- Section 6: Calibration Lockfile -->
         <section class="view-pane" id="pane-lockfile" aria-labelledby="heading-lockfile">
-          <h2 id="heading-lockfile">6. Deterministic Session Lockfile</h2>
-          <p class="section-lead">
-            YAML manifest pinning the exact compatible Master Frame IDs applied to the active session, together with any unresolved calibration requirements.
+          <h2 id="heading-lockfile" data-i18n="headingLockfile">6. Lockfile determinístico de sesión</h2>
+          <p class="section-lead" data-i18n="lockfileLead">
+            Manifiesto YAML que fija los IDs exactos de frames master compatibles aplicados a la sesión activa, junto con cualquier requerimiento de calibración pendiente.
           </p>
 
           <div class="toolbar">
-            <button type="button" class="btn btn-primary" id="btn-copy-lockfile">Copy YAML</button>
-            <button type="button" class="btn" id="btn-download-lockfile">Download calibration.lock.yaml</button>
+            <button type="button" class="btn btn-primary" id="btn-copy-lockfile" data-i18n="copyYamlBtn">Copiar YAML</button>
+            <button type="button" class="btn" id="btn-download-lockfile" data-i18n="downloadLockBtn">Descargar calibration.lock.yaml</button>
             <span class="action-feedback" id="lockfile-feedback" aria-live="polite"></span>
           </div>
 
-          <label for="lockfile-text-area" class="sr-only">Generated calibration lockfile YAML</label>
+          <label for="lockfile-text-area" class="sr-only" data-i18n="lockfileTextareaSr">YAML del lockfile de calibración generado</label>
           <textarea id="lockfile-text-area" class="code-area" rows="22" readonly spellcheck="false"></textarea>
         </section>
 
         <!-- Section 7: CLI & Architecture -->
         <section class="view-pane" id="pane-cli" aria-labelledby="heading-cli">
-          <h2 id="heading-cli">7. Python Package &amp; CLI Reference</h2>
-          <p class="section-lead">
-            This web interface runs <code>js/calvault-engine.js</code> locally in the browser with zero network requests and zero telemetry. For real FITS files, SHA-256 deduplication, SQLite cataloging, and master stacking, use the Python CLI (alias <code>calvault</code>) from this repository.
+          <h2 id="heading-cli" data-i18n="headingCli">7. Paquete Python y referencia CLI</h2>
+          <p class="section-lead" data-i18n-html="cliLeadHtml">
+            Esta interfaz web ejecuta <code>js/calvault-engine.js</code> localmente en el navegador sin solicitudes de red ni telemetría. Para archivos FITS reales, deduplicación por SHA-256, catalogación en SQLite y apilado de masters, usá la CLI en Python (alias <code>calvault</code>) de este repositorio.
           </p>
 
-          <h3>Installation</h3>
+          <h3 data-i18n="cliInstallHeading">Instalación</h3>
           <pre class="code-block"><code>git clone https://github.com/lorenhey/calibration-vault.git
 cd calibration-vault
 pip install -e .</code></pre>
 
-          <h3>Available CLI Commands</h3>
+          <h3 data-i18n="cliCommandsHeading">Comandos CLI disponibles</h3>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th scope="col">Command</th>
-                  <th scope="col">Behavior</th>
+                  <th scope="col" data-i18n="thCommand">Comando</th>
+                  <th scope="col" data-i18n="thBehavior">Comportamiento</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td class="mono">calibration-vault init [DIR]</td>
-                  <td>Initialize a calibration vault directory and SQLite metadata index (<code>vault.db</code>).</td>
+                  <td data-i18n-html="cliInitDescHtml">Inicializa un directorio de bóveda de calibración y el índice de metadata SQLite (<code>vault.db</code>).</td>
                 </tr>
                 <tr>
                   <td class="mono">calibration-vault ingest &lt;PATH&gt; [--vault-dir DIR]</td>
-                  <td>Scan a FITS file or directory recursively, compute SHA-256 hashes, skip duplicates, and normalize FITS headers without moving source files.</td>
+                  <td data-i18n="cliIngestDesc">Escanea recursivamente un archivo o directorio FITS, calcula hashes SHA-256, omite duplicados y normaliza headers FITS sin mover los archivos originales.</td>
                 </tr>
                 <tr>
                   <td class="mono">calibration-vault build-master [--frame-type dark] [--vault-dir DIR]</td>
-                  <td>Combine indexed raw frames into an immutable master FITS file and record its provenance.</td>
+                  <td data-i18n="cliBuildDesc">Combina los frames raw indexados en un archivo FITS master inmutable y registra su procedencia.</td>
                 </tr>
                 <tr>
                   <td class="mono">calibration-vault match &lt;LIGHT.FIT&gt; [--vault-dir DIR]</td>
-                  <td>Read light frame FITS metadata and list compatible master darks with explicit matching reasons and warnings.</td>
+                  <td data-i18n="cliMatchDesc">Lee la metadata FITS de un frame light y lista los master darks compatibles con motivos y advertencias explícitas.</td>
                 </tr>
                 <tr>
                   <td class="mono">calibration-vault demo [--target-dir demo_vault]</td>
-                  <td>Generate synthetic FITS frames and populate a sample vault for local testing.</td>
+                  <td data-i18n="cliDemoDesc">Genera frames FITS sintéticos y puebla una bóveda de ejemplo para pruebas locales.</td>
                 </tr>
               </tbody>
             </table>
@@ -459,12 +470,11 @@ pip install -e .</code></pre>
     <footer class="site-footer">
       <p>
         <strong>calibration-vault</strong> &middot;
-        Author: <a href="https://github.com/lorenhey" target="_blank" rel="noopener">Loren (@lorenhey)</a> &middot;
-        <strong>Public Domain &mdash; <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0 Universal</a></strong>
+        <strong><span data-i18n="footerLicensePrefix">Dominio público &mdash;</span> <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0 Universal</a></strong>
         (<a href="LICENSE">LICENSE</a>)
       </p>
-      <p class="footer-note">
-        Original source code, tests, documentation, and web assets in this repository are dedicated to the public domain under CC0 1.0 Universal. External Python dependencies installed via package managers (Astropy, NumPy, SciPy, SQLAlchemy, Pydantic, etc.) retain their original licenses.
+      <p class="footer-note" data-i18n="footerNote">
+        El código fuente original, las pruebas, la documentación y los recursos web de este repositorio se dedican al dominio público bajo CC0 1.0 Universal. Las dependencias externas de Python instaladas mediante gestores de paquetes (Astropy, NumPy, SciPy, SQLAlchemy, Pydantic, etc.) conservan sus licencias originales.
       </p>
     </footer>
   </div>

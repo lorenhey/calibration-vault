@@ -1,13 +1,19 @@
-from typing import Dict, Any, Optional
+"""Extracción y normalización de headers FITS para frames astronómicos. / FITS header extraction and normalization for astronomical frames."""
+
 from datetime import datetime
+from typing import Any, Dict, Optional
+
 from astropy.io import fits
 from pydantic import BaseModel, Field
 
+
 class CalibrationMetadata(BaseModel):
+    """Metadata normalizada de un frame FITS. / Normalized metadata for a FITS frame."""
+
     manufacturer: Optional[str] = None
     model: Optional[str] = None
     serial: Optional[str] = None
-    
+
     frame_type: str
     exposure: float
     temperature_setpoint: Optional[float] = None
@@ -24,12 +30,12 @@ class CalibrationMetadata(BaseModel):
 
 
 def extract_metadata(filepath: str) -> CalibrationMetadata:
-    """Extrae y normaliza metadata de un archivo FITS."""
+    """Extrae y normaliza metadata de un archivo FITS. / Extract and normalize metadata from a FITS file."""
     with fits.open(filepath) as hdul:
-        # Usamos el primary header
+        # Use the primary header
         header = hdul[0].header
-        
-        # Identificar tipo de frame
+
+        # Identify frame type
         imagetyp = header.get("IMAGETYP", "").lower()
         frame_type = "light"
         if "dark" in imagetyp and "flat" in imagetyp:
@@ -40,7 +46,7 @@ def extract_metadata(filepath: str) -> CalibrationMetadata:
             frame_type = "flat"
         elif "bias" in imagetyp:
             frame_type = "bias"
-            
+
         # Parse date
         date_obs_str = header.get("DATE-OBS")
         date_obs = None
@@ -49,23 +55,23 @@ def extract_metadata(filepath: str) -> CalibrationMetadata:
                 date_obs = datetime.fromisoformat(date_obs_str.replace("T", " "))
             except ValueError:
                 pass
-                
+
         # Temperature
         temp_set = header.get("SET-TEMP")
         temp_act = header.get("CCD-TEMP") or header.get("TEMPERAT")
-        
+
         # Binning
         bin_x = header.get("XBINNING", 1)
         bin_y = header.get("YBINNING", 1)
-        
+
         # Gain/Offset
         gain = header.get("GAIN")
         offset = header.get("OFFSET") or header.get("BLKLEVEL")
-        
+
         # Camera info
         manufacturer = header.get("INSTRUME")
         camera_model = header.get("CAM-MOD") or header.get("CAMERAM")
-        
+
         return CalibrationMetadata(
             manufacturer=manufacturer,
             model=camera_model,
@@ -79,5 +85,5 @@ def extract_metadata(filepath: str) -> CalibrationMetadata:
             binning_y=bin_y,
             filter_name=header.get("FILTER"),
             date_obs=date_obs,
-            rotation=header.get("ROTATION") or header.get("ANGLE")
+            rotation=header.get("ROTATION") or header.get("ANGLE"),
         )

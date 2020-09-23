@@ -1,53 +1,26 @@
 # calibration-vault
 
-Interfaz web estática (motor JS offline): [https://lorenhey.github.io/calibration-vault/](https://lorenhey.github.io/calibration-vault/)
+[Español](#español) · [English](#english)
 
-`calibration-vault` mantiene bibliotecas de darks, flats, bias y otros frames de calibración astronómica con suficiente metadata y trazabilidad para determinar exactamente cuándo pueden reutilizarse y cuándo deben volver a adquirirse.
+---
 
-Este sistema no es un organizador de carpetas ni un renombrador masivo. Es una bóveda reproducible de calibraciones astronómicas que evalúa cámara, ganancia, offset, binning, exposición, temperatura real, filtro y época óptica de forma determinista.
+## Español
 
-## Interfaz web
+Herramienta de línea de comandos y librería en Python para catalogar frames de calibración astronómica (darks, flats, bias) a partir de sus headers FITS, construir masters y verificar compatibilidad con sesiones de lights.
 
-La página publicada en GitHub Pages (`index.html`, `css/style.css`, `js/calvault-engine.js`, `js/app.js`) ejecuta el motor determinista localmente en el navegador sin dependencias externas ni telemetría:
+### Alcance
 
-- **Coverage & Plan**: desglose por grupo de lights (objetivo, filtro, exposición, temperatura y época óptica) y plan priorizado de calibraciones faltantes.
-- **Match Explanations (Why / Why Not)**: evaluación explícita de cada master del vault frente a cada grupo de lights, mostrando motivos de compatibilidad o rechazo y advertencias.
-- **Vault Masters**: inventario de masters sin inventar metadata ausente.
-- **Matching Policy**: reglas configurables (cámara, gain, offset, binning, exposición exacta para darks, época óptica y tolerancias de ΔT y ángulo de rotador) con recálculo inmediato.
-- **Thermal & Flat Model**: cálculo cuantitativo de residuales de corriente oscura y desajuste óptico bajo parámetros de referencia.
-- **Calibration Lockfile**: generación y exportación de `calibration.lock.yaml`.
-- Selector de tema **System / Dark / Light** (por defecto `System`, con paletas clásicas blanco y negro).
+- Indexación de archivos FITS en SQLite (`vault.db`) sin mover los archivos originales.
+- Deduplicación por hash SHA-256.
+- Normalización de metadata FITS: cámara, ganancia, offset, binning, exposición, temperatura real y setpoint, filtro y configuración óptica.
+- Construcción de masters (combinación por mediana) y registro de procedencia.
+- Evaluación de compatibilidad según política configurable (cámara, ganancia, offset, binning, exposición y tolerancia térmica).
+- Análisis de cobertura y exportación de manifiestos en YAML (`calibration.lock`).
+- Interfaz web estática offline (`index.html`) para evaluar cobertura, políticas de compatibilidad, modelo térmico/óptico y generación de lockfiles, junto con una interfaz local en Streamlit (`src/calibration_vault/gui/app.py`).
 
-## Ejemplo de uso (CLI)
+### Instalación
 
-```bash
-calibration-vault match M31-session/
-```
-
-Resultado esperado en el flujo de cobertura:
-
-```text
-184 lights
-
-173 fully covered
-11 missing calibration
-
-Missing:
-300 s dark / -10 °C / gain 100
-affects 11 frames
-```
-
-## Características
-
-- Ingestión estructurada de metadata FITS y deduplicación por SHA-256 sin mover archivos originales.
-- Creación de masters con trazabilidad (lineage) y versionado.
-- Motor de compatibilidad determinista: evalúa cámara, gain, offset, binning, exposición, temperatura real, filtro y tren óptico.
-- Épocas de configuración óptica (invalida flats previos a cambios de tren óptico o rotador).
-- Lockfiles YAML para reproducibilidad histórica.
-
-## Instalación (paquete Python y CLI)
-
-Requisitos: Python `>= 3.10`.
+Requiere Python `>= 3.10`.
 
 ```bash
 git clone https://github.com/lorenhey/calibration-vault.git
@@ -55,19 +28,92 @@ cd calibration-vault
 pip install -e .
 ```
 
-Comandos disponibles (`calibration-vault` o alias `calvault`): `init`, `ingest`, `build-master`, `match` y `demo`.
+Instala los ejecutables `calibration-vault` y `calvault`.
 
-## Pruebas
+### Uso
+
+```bash
+# Inicializar un vault
+calibration-vault init ./mi-vault
+
+# Indexar archivos o carpetas FITS
+calibration-vault ingest ./darks --vault-dir ./mi-vault
+
+# Generar un master a partir de los raws indexados
+calibration-vault build-master --frame-type dark --vault-dir ./mi-vault
+
+# Buscar masters compatibles para un light
+calibration-vault match ./M31_001.fit --vault-dir ./mi-vault
+
+# Crear un vault de prueba con darks sintéticos
+calibration-vault demo ./demo_vault
+```
+
+### Pruebas
 
 ```bash
 PYTHONPATH=src pytest -v tests/
 node tests/test_calvault_engine.js
 ```
 
-## Licencia / Dominio público
+### Licencia
 
-**Public Domain — CC0 1.0 Universal** ([CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) · [LICENSE](LICENSE)).
+Dominio público bajo [CC0 1.0 Universal](LICENSE). Las dependencias declaradas en `pyproject.toml` conservan sus licencias originales.
 
-Todo el contenido original de este repositorio (código fuente Python y JavaScript, pruebas, documentación e interfaz web estática) está dedicado al dominio público bajo **CC0 1.0 Universal**.
+---
 
-Las dependencias externas declaradas en `pyproject.toml` (Astropy, NumPy, SciPy, Pydantic, SQLAlchemy, Alembic, Typer, Rich, Streamlit, Pandas, PyYAML, PyArrow y herramientas de desarrollo) y las GitHub Actions usadas en CI/CD no forman parte de esta dedicación y conservan sus respectivas licencias originales.
+## English
+
+Python CLI and library to catalog astronomical calibration FITS frames (darks, flats, bias) from their headers, build masters, and check compatibility with light-frame sessions.
+
+### Scope
+
+- FITS file indexing in SQLite (`vault.db`) without moving original files.
+- Deduplication via SHA-256 hash.
+- FITS metadata normalization: camera, gain, offset, binning, exposure, actual and setpoint temperature, filter, and optical configuration.
+- Master frame construction (median combination) with provenance tracking.
+- Compatibility evaluation under a configurable policy (camera, gain, offset, binning, exposure, and thermal tolerance).
+- Coverage analysis and YAML lockfile manifest export (`calibration.lock`).
+- Offline static web interface (`index.html`) for exploring coverage, matching policies, thermal/optical mismatch modeling, and lockfile generation, alongside a local Streamlit UI (`src/calibration_vault/gui/app.py`).
+
+### Installation
+
+Requires Python `>= 3.10`.
+
+```bash
+git clone https://github.com/lorenhey/calibration-vault.git
+cd calibration-vault
+pip install -e .
+```
+
+Installs the `calibration-vault` and `calvault` executables.
+
+### Usage
+
+```bash
+# Initialize a vault
+calibration-vault init ./my-vault
+
+# Ingest FITS files or directories
+calibration-vault ingest ./darks --vault-dir ./my-vault
+
+# Build a master from indexed raw frames
+calibration-vault build-master --frame-type dark --vault-dir ./my-vault
+
+# Find compatible masters for a light frame
+calibration-vault match ./M31_001.fit --vault-dir ./my-vault
+
+# Create a demo vault with synthetic darks
+calibration-vault demo ./demo_vault
+```
+
+### Tests
+
+```bash
+PYTHONPATH=src pytest -v tests/
+node tests/test_calvault_engine.js
+```
+
+### License
+
+Public domain under [CC0 1.0 Universal](LICENSE). Third-party dependencies declared in `pyproject.toml` retain their original licenses.

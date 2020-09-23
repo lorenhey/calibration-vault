@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "calibration-vault"
-version = "0.1.0"
-description = "A reproducible vault for astronomical calibration frames."
+version = "0.6.0"
+description = "CLI y librería en Python para catalogar frames FITS de calibración astronómica, construir masters y verificar compatibilidad con lights / Python CLI and library to catalog astronomical calibration FITS frames, build masters, and check light-frame compatibility."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
@@ -14,9 +14,6 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Topic :: Scientific/Engineering :: Astronomy",
-]
-authors = [
-    { name = "Lorenhey" }
 ]
 dependencies = [
     "astropy>=6.0.0",

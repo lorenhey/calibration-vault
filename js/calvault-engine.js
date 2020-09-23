@@ -1,7 +1,7 @@
 /**
- * calvault-engine.js - Astronomical Calibration Vault Engine v2.0.0
+ * calvault-engine.js - Motor de calibration-vault / Astronomical Calibration Vault Engine v0.6.0
+ * Motor determinístico de calibración astronómica en JavaScript puro, 100% offline.
  * Pure JavaScript, offline-capable, deterministic astronomical calibration engine.
- * Author: Loren (lorenhey)
  * License: CC0 1.0 Universal (Public Domain)
  */
 
@@ -30,21 +30,31 @@
 
   // --- 1. Evaluator: Master Dark Compatibility ---
   function evaluateMasterDark(light, master, policy) {
+    var isEs = Boolean(policy && policy.lang === 'es');
     policy = Object.assign({}, DEFAULT_POLICY, policy || {});
     var reasons = [];
     var warnings = [];
 
     if (!light || !master) {
-      return { isCompatible: false, reasons: ['Missing light or master metadata'], warnings: [], score: 0 };
+      return {
+        isCompatible: false,
+        reasons: [isEs ? 'Falta metadata del frame light o del master' : 'Missing light or master metadata'],
+        warnings: [],
+        score: 0
+      };
     }
 
     // Camera Model
-    var lightCam = light.cameraModel || light.model || 'Unknown';
-    var darkCam = master.cameraModel || master.model || 'Unknown';
+    var lightCam = light.cameraModel || light.model || (isEs ? 'Desconocida' : 'Unknown');
+    var darkCam = master.cameraModel || master.model || (isEs ? 'Desconocida' : 'Unknown');
     if (policy.requireExactCamera && lightCam !== darkCam) {
       return {
         isCompatible: false,
-        reasons: ['Camera model mismatch: Light has ' + lightCam + ', Dark has ' + darkCam],
+        reasons: [
+          isEs
+            ? 'Discrepancia de modelo de cámara: el light usa ' + lightCam + ', el dark usa ' + darkCam
+            : 'Camera model mismatch: Light has ' + lightCam + ', Dark has ' + darkCam
+        ],
         warnings: [],
         score: 0
       };
@@ -55,7 +65,11 @@
       if (Number(light.gain) !== Number(master.gain)) {
         return {
           isCompatible: false,
-          reasons: ['Gain mismatch: Light is Gain ' + light.gain + ', Dark is Gain ' + master.gain],
+          reasons: [
+            isEs
+              ? 'Discrepancia de ganancia: el light tiene Ganancia ' + light.gain + ', el dark tiene Ganancia ' + master.gain
+              : 'Gain mismatch: Light is Gain ' + light.gain + ', Dark is Gain ' + master.gain
+          ],
           warnings: [],
           score: 0
         };
@@ -67,7 +81,11 @@
       if (Number(light.offset) !== Number(master.offset)) {
         return {
           isCompatible: false,
-          reasons: ['Offset mismatch: Light is Offset ' + light.offset + ', Dark is Offset ' + master.offset],
+          reasons: [
+            isEs
+              ? 'Discrepancia de offset: el light tiene Offset ' + light.offset + ', el dark tiene Offset ' + master.offset
+              : 'Offset mismatch: Light is Offset ' + light.offset + ', Dark is Offset ' + master.offset
+          ],
           warnings: [],
           score: 0
         };
@@ -80,7 +98,11 @@
     if (policy.requireExactBinning && (lBinX !== dBinX || lBinY !== dBinY)) {
       return {
         isCompatible: false,
-        reasons: ['Binning mismatch: Light is ' + lBinX + 'x' + lBinY + ', Dark is ' + dBinX + 'x' + dBinY],
+        reasons: [
+          isEs
+            ? 'Discrepancia de binning: el light es ' + lBinX + 'x' + lBinY + ', el dark es ' + dBinX + 'x' + dBinY
+            : 'Binning mismatch: Light is ' + lBinX + 'x' + lBinY + ', Dark is ' + dBinX + 'x' + dBinY
+        ],
         warnings: [],
         score: 0
       };
@@ -93,7 +115,11 @@
       if (Math.abs(lExp - dExp) > 0.5) {
         return {
           isCompatible: false,
-          reasons: ['Exposure mismatch: Light is ' + lExp + 's, Dark is ' + dExp + 's (Scaling CMOS darks introduces amp glow artifacts)'],
+          reasons: [
+            isEs
+              ? 'Discrepancia de exposición: el light es de ' + lExp + 's, el dark es de ' + dExp + 's (escalar darks CMOS introduce artefactos de amp glow)'
+              : 'Exposure mismatch: Light is ' + lExp + 's, Dark is ' + dExp + 's (Scaling CMOS darks introduces amp glow artifacts)'
+          ],
           warnings: [],
           score: 0
         };
@@ -109,18 +135,34 @@
       if (deltaT > policy.maxTempDeltaDarkC) {
         return {
           isCompatible: false,
-          reasons: ['Temperature delta (' + deltaT.toFixed(1) + '°C) exceeds policy limit of ' + policy.maxTempDeltaDarkC + '°C (Light: ' + lTemp.toFixed(1) + '°C, Dark: ' + dTemp.toFixed(1) + '°C)'],
+          reasons: [
+            isEs
+              ? 'La diferencia térmica (' + deltaT.toFixed(1) + '°C) supera el límite de política de ' + policy.maxTempDeltaDarkC + '°C (Light: ' + lTemp.toFixed(1) + '°C, Dark: ' + dTemp.toFixed(1) + '°C)'
+              : 'Temperature delta (' + deltaT.toFixed(1) + '°C) exceeds policy limit of ' + policy.maxTempDeltaDarkC + '°C (Light: ' + lTemp.toFixed(1) + '°C, Dark: ' + dTemp.toFixed(1) + '°C)'
+          ],
           warnings: [],
           score: 0
         };
       } else if (deltaT > 0.05) {
-        warnings.push('Temperature delta of ' + deltaT.toFixed(1) + '°C exists within allowed threshold.');
+        warnings.push(
+          isEs
+            ? 'Existe una diferencia térmica de ' + deltaT.toFixed(1) + '°C dentro del umbral permitido.'
+            : 'Temperature delta of ' + deltaT.toFixed(1) + '°C exists within allowed threshold.'
+        );
       }
     } else {
-      warnings.push('Missing actual sensor temperature reading; cannot strictly verify dark thermal equilibrium.');
+      warnings.push(
+        isEs
+          ? 'Falta la lectura real de temperatura del sensor; no es posible verificar estrictamente el equilibrio térmico del dark.'
+          : 'Missing actual sensor temperature reading; cannot strictly verify dark thermal equilibrium.'
+      );
     }
 
-    reasons.push('Exact match on Camera, Gain, Offset, Binning, Exposure (' + light.exposure + 's) and Temperature (ΔT ≤ ' + policy.maxTempDeltaDarkC + '°C).');
+    reasons.push(
+      isEs
+        ? 'Coincidencia exacta en cámara, ganancia, offset, binning, exposición (' + light.exposure + 's) y temperatura (ΔT ≤ ' + policy.maxTempDeltaDarkC + '°C).'
+        : 'Exact match on Camera, Gain, Offset, Binning, Exposure (' + light.exposure + 's) and Temperature (ΔT ≤ ' + policy.maxTempDeltaDarkC + '°C).'
+    );
     return {
       isCompatible: true,
       reasons: reasons,
@@ -131,19 +173,30 @@
 
   // --- 2. Evaluator: Master Flat Compatibility ---
   function evaluateMasterFlat(light, master, policy) {
+    var isEs = Boolean(policy && policy.lang === 'es');
     policy = Object.assign({}, DEFAULT_POLICY, policy || {});
     var reasons = [];
     var warnings = [];
 
     if (!light || !master) {
-      return { isCompatible: false, reasons: ['Missing light or master metadata'], warnings: [], score: 0 };
+      return {
+        isCompatible: false,
+        reasons: [isEs ? 'Falta metadata del frame light o del master' : 'Missing light or master metadata'],
+        warnings: [],
+        score: 0
+      };
     }
 
     // Camera Model
-    var lightCam = light.cameraModel || light.model || 'Unknown';
-    var flatCam = master.cameraModel || master.model || 'Unknown';
+    var lightCam = light.cameraModel || light.model || (isEs ? 'Desconocida' : 'Unknown');
+    var flatCam = master.cameraModel || master.model || (isEs ? 'Desconocida' : 'Unknown');
     if (policy.requireExactCamera && lightCam !== flatCam) {
-      return { isCompatible: false, reasons: ['Camera mismatch'], warnings: [], score: 0 };
+      return {
+        isCompatible: false,
+        reasons: [isEs ? 'Discrepancia de cámara' : 'Camera mismatch'],
+        warnings: [],
+        score: 0
+      };
     }
 
     // Filter
@@ -153,7 +206,11 @@
       if (lFilt !== fFilt) {
         return {
           isCompatible: false,
-          reasons: ['Filter mismatch: Light uses ' + lFilt + ', Flat uses ' + fFilt + ' (Dust donut geometries and refractive indices differ)'],
+          reasons: [
+            isEs
+              ? 'Discrepancia de filtro: el light usa ' + lFilt + ', el flat usa ' + fFilt + ' (difieren las geometrías de polvo y el índice de refracción)'
+              : 'Filter mismatch: Light uses ' + lFilt + ', Flat uses ' + fFilt + ' (Dust donut geometries and refractive indices differ)'
+          ],
           warnings: [],
           score: 0
         };
@@ -164,7 +221,12 @@
     var lBinX = light.binningX || 1, lBinY = light.binningY || 1;
     var fBinX = master.binningX || 1, fBinY = master.binningY || 1;
     if (policy.requireExactBinning && (lBinX !== fBinX || lBinY !== fBinY)) {
-      return { isCompatible: false, reasons: ['Binning mismatch'], warnings: [], score: 0 };
+      return {
+        isCompatible: false,
+        reasons: [isEs ? 'Discrepancia de binning' : 'Binning mismatch'],
+        warnings: [],
+        score: 0
+      };
     }
 
     // Optical Epoch & Rotator Angle
@@ -174,7 +236,11 @@
       if (lEpoch !== fEpoch) {
         return {
           isCompatible: false,
-          reasons: ['Optical Epoch mismatch: Light taken in Epoch #' + lEpoch + ', Flat from Epoch #' + fEpoch + ' (Optical train disassembled, rotated, or modified)'],
+          reasons: [
+            isEs
+              ? 'Discrepancia de época óptica: el light se capturó en Época #' + lEpoch + ', el flat corresponde a Época #' + fEpoch + ' (el tren óptico fue desarmado, rotado o modificado)'
+              : 'Optical Epoch mismatch: Light taken in Epoch #' + lEpoch + ', Flat from Epoch #' + fEpoch + ' (Optical train disassembled, rotated, or modified)'
+          ],
           warnings: [],
           score: 0
         };
@@ -186,7 +252,11 @@
         if (rotDelta > policy.maxRotationDeltaFlatDeg) {
           return {
             isCompatible: false,
-            reasons: ['Field rotator angle shifted by ' + rotDelta.toFixed(1) + '° (Max allowed: ' + policy.maxRotationDeltaFlatDeg + '°). Dust donuts will fail to align.'],
+            reasons: [
+              isEs
+                ? 'El ángulo del rotador de campo varió ' + rotDelta.toFixed(1) + '° (máximo permitido: ' + policy.maxRotationDeltaFlatDeg + '°). Las motas de polvo no quedarán alineadas.'
+                : 'Field rotator angle shifted by ' + rotDelta.toFixed(1) + '° (Max allowed: ' + policy.maxRotationDeltaFlatDeg + '°). Dust donuts will fail to align.'
+            ],
             warnings: [],
             score: 0
           };
@@ -194,7 +264,11 @@
       }
     }
 
-    reasons.push('Flat match on Filter (' + (light.filterName || 'L') + '), Binning and Optical Epoch.');
+    reasons.push(
+      isEs
+        ? 'Coincidencia de flat en filtro (' + (light.filterName || 'L') + '), binning y época óptica.'
+        : 'Flat match on Filter (' + (light.filterName || 'L') + '), Binning and Optical Epoch.'
+    );
     return {
       isCompatible: true,
       reasons: reasons,
@@ -205,31 +279,60 @@
 
   // --- 3. Evaluator: Master Bias Compatibility ---
   function evaluateMasterBias(light, master, policy) {
+    var isEs = Boolean(policy && policy.lang === 'es');
     policy = Object.assign({}, DEFAULT_POLICY, policy || {});
-    var reasons = [];
     var warnings = [];
 
-    var lightCam = light.cameraModel || light.model || 'Unknown';
-    var biasCam = master.cameraModel || master.model || 'Unknown';
+    var lightCam = light.cameraModel || light.model || (isEs ? 'Desconocida' : 'Unknown');
+    var biasCam = master.cameraModel || master.model || (isEs ? 'Desconocida' : 'Unknown');
     if (policy.requireExactCamera && lightCam !== biasCam) {
-      return { isCompatible: false, reasons: ['Camera mismatch'], warnings: [], score: 0 };
+      return {
+        isCompatible: false,
+        reasons: [isEs ? 'Discrepancia de cámara' : 'Camera mismatch'],
+        warnings: [],
+        score: 0
+      };
     }
 
     if (policy.requireExactGain && Number(light.gain) !== Number(master.gain)) {
-      return { isCompatible: false, reasons: ['Gain mismatch for bias'], warnings: [], score: 0 };
+      return {
+        isCompatible: false,
+        reasons: [isEs ? 'Discrepancia de ganancia para bias' : 'Gain mismatch for bias'],
+        warnings: [],
+        score: 0
+      };
     }
 
     if (policy.requireExactOffset && Number(light.offset) !== Number(master.offset)) {
-      return { isCompatible: false, reasons: ['Offset mismatch for bias'], warnings: [], score: 0 };
+      return {
+        isCompatible: false,
+        reasons: [isEs ? 'Discrepancia de offset para bias' : 'Offset mismatch for bias'],
+        warnings: [],
+        score: 0
+      };
     }
 
     var lBinX = light.binningX || 1, lBinY = light.binningY || 1;
     var bBinX = master.binningX || 1, bBinY = master.binningY || 1;
     if (policy.requireExactBinning && (lBinX !== bBinX || lBinY !== bBinY)) {
-      return { isCompatible: false, reasons: ['Binning mismatch for bias'], warnings: [], score: 0 };
+      return {
+        isCompatible: false,
+        reasons: [isEs ? 'Discrepancia de binning para bias' : 'Binning mismatch for bias'],
+        warnings: [],
+        score: 0
+      };
     }
 
-    return { isCompatible: true, reasons: ['Bias matches Camera, Gain, Offset, Binning'], warnings: warnings, score: 1.0 };
+    return {
+      isCompatible: true,
+      reasons: [
+        isEs
+          ? 'El bias coincide en cámara, ganancia, offset y binning.'
+          : 'Bias matches Camera, Gain, Offset, Binning'
+      ],
+      warnings: warnings,
+      score: 1.0
+    };
   }
 
   // --- 4. Session Coverage & Gap Analysis ---
@@ -237,6 +340,7 @@
     lights = lights || [];
     vaultMasters = vaultMasters || [];
     policy = policy || DEFAULT_POLICY;
+    var isEs = Boolean(policy && policy.lang === 'es');
 
     var darkMasters = vaultMasters.filter(function (m) { return (m.frameType || '').toLowerCase() === 'dark'; });
     var flatMasters = vaultMasters.filter(function (m) { return (m.frameType || '').toLowerCase() === 'flat'; });
@@ -252,7 +356,7 @@
 
     for (var i = 0; i < lights.length; i++) {
       var light = lights[i];
-      var target = light.target || 'Unknown Target';
+      var target = light.target || (isEs ? 'Objeto desconocido' : 'Unknown Target');
       var filter = (light.filterName || 'Luminance').toUpperCase();
 
       if (!targetStats[target]) targetStats[target] = { total: 0, covered: 0 };
@@ -292,18 +396,19 @@
         filterStats[filter].covered++;
       } else {
         var missingTypes = [];
+        var unknownLabel = isEs ? 'DESCONOCIDO' : 'UNKNOWN';
         if (!darkCovered) {
           missingTypes.push('Dark');
-          var dExpLabel = light.exposure !== undefined ? light.exposure + 's' : 'UNKNOWN';
-          var dTempLabel = light.temperatureActual !== undefined ? light.temperatureActual + '°C' : 'UNKNOWN';
-          var dGainLabel = light.gain !== undefined ? light.gain : 'UNKNOWN';
-          var dKey = 'DARK: ' + dExpLabel + ' / ' + dTempLabel + ' / Gain ' + dGainLabel;
+          var dExpLabel = light.exposure !== undefined ? light.exposure + 's' : unknownLabel;
+          var dTempLabel = light.temperatureActual !== undefined ? light.temperatureActual + '°C' : unknownLabel;
+          var dGainLabel = light.gain !== undefined ? light.gain : unknownLabel;
+          var dKey = 'DARK: ' + dExpLabel + ' / ' + dTempLabel + ' / ' + (isEs ? 'Ganancia ' : 'Gain ') + dGainLabel;
           if (!missingRequirementsMap[dKey]) missingRequirementsMap[dKey] = { type: 'Dark', count: 0, desc: dKey };
           missingRequirementsMap[dKey].count++;
         }
         if (!flatCovered) {
           missingTypes.push('Flat');
-          var fKey = 'FLAT: Filter ' + filter + ' / Epoch #' + (light.opticalEpoch || 1);
+          var fKey = 'FLAT: ' + (isEs ? 'Filtro ' : 'Filter ') + filter + ' / ' + (isEs ? 'Época #' : 'Epoch #') + (light.opticalEpoch || 1);
           if (!missingRequirementsMap[fKey]) missingRequirementsMap[fKey] = { type: 'Flat', count: 0, desc: fKey };
           missingRequirementsMap[fKey].count++;
         }
@@ -354,6 +459,7 @@
     darkParams = darkParams || {};
     flatParams = flatParams || {};
     errors = errors || {};
+    var isEs = Boolean(errors.lang === 'es');
 
     var expTime = Number(lightParams.exposure || 300);
     var tLight = Number(lightParams.temperature || -10);
@@ -376,12 +482,6 @@
 
     var darkResidual = trueDarkSignal - subDarkSignal; // Ideal is 0
 
-    // Thermal noise variance
-    var readNoise = 1.4; // e- RMS
-    var skyBackground = 12.0; // e- from light pollution
-    var totalVariance = skyBackground + trueDarkSignal + readNoise * readNoise;
-    var snrImprovementFactor = Math.sqrt(expTime / 300.0);
-
     // Vignetting & Flat correction
     var vignettingCenter = 1.0;
     var vignettingCorner = 0.68; // 32% optical drop at edges
@@ -399,17 +499,29 @@
       var dResAbs = Math.abs(darkResidual);
       var tempPenalty = Math.min(45, Math.abs(tLight - tDark) * 5 + dResAbs * 15);
       qualityScore -= tempPenalty;
-      issues.push('Dark current under/over-subtraction due to ΔT = ' + Math.abs(tLight - tDark).toFixed(1) + '°C (Residual: ' + darkResidual.toFixed(2) + ' e-)');
+      issues.push(
+        isEs
+          ? 'Sub- o sobre-sustracción de corriente oscura por ΔT = ' + Math.abs(tLight - tDark).toFixed(1) + '°C (residuo: ' + darkResidual.toFixed(2) + ' e-)'
+          : 'Dark current under/over-subtraction due to ΔT = ' + Math.abs(tLight - tDark).toFixed(1) + '°C (Residual: ' + darkResidual.toFixed(2) + ' e-)'
+      );
     }
 
     if (gainMismatch) {
       qualityScore -= 30;
-      issues.push('Gain scaling mismatch corrupts pedestal offset & hot pixel subtraction.');
+      issues.push(
+        isEs
+          ? 'La discrepancia de escala de ganancia corrompe el pedestal de offset y la sustracción de píxeles calientes.'
+          : 'Gain scaling mismatch corrupts pedestal offset & hot pixel subtraction.'
+      );
     }
 
     if (epochRotationMismatch) {
       qualityScore -= 40;
-      issues.push('Dust donut inverted rings & asymmetrical field vignetting remaining after division.');
+      issues.push(
+        isEs
+          ? 'Quedan anillos invertidos de polvo y viñeteado asimétrico de campo tras la división.'
+          : 'Dust donut inverted rings & asymmetrical field vignetting remaining after division.'
+      );
     }
 
     qualityScore = Math.max(5, Math.min(100, qualityScore));
@@ -433,15 +545,17 @@
   }
 
   // --- 6. Mock Sessions & Presets ---
-  function getPresetSession(presetKey) {
+  function getPresetSession(presetKey, lang) {
+    var isEs = (lang === 'es');
+
     if (presetKey === 'm31_partial') {
       // 184 Lights total (M31 Andromeda session): 173 covered, 11 missing 300s @ -10°C / Gain 100 darks
+      var target1 = isEs ? 'M31 Andrómeda' : 'M31 Andromeda';
       var lights1 = [];
-      // 173 lights with 180s @ -10°C (Covered)
       for (var i = 0; i < 173; i++) {
         lights1.push({
           id: 'LIGHT_M31_' + (i + 1),
-          target: 'M31 Andromeda',
+          target: target1,
           cameraModel: 'ASI2600MM Pro',
           exposure: 180,
           temperatureActual: -10.0,
@@ -454,11 +568,10 @@
           rotationAngle: 45.2
         });
       }
-      // 11 lights with 300s @ -10°C (Missing dark in vault)
       for (var j = 0; j < 11; j++) {
         lights1.push({
           id: 'LIGHT_M31_LONG_' + (j + 1),
-          target: 'M31 Andromeda',
+          target: target1,
           cameraModel: 'ASI2600MM Pro',
           exposure: 300,
           temperatureActual: -10.0,
@@ -517,17 +630,20 @@
       ];
 
       return {
-        name: 'M31 Deep Field Session (Partial Dark Coverage)',
+        name: isEs
+          ? 'Sesión de campo profundo M31 (cobertura parcial de darks)'
+          : 'M31 Deep Field Session (Partial Dark Coverage)',
         lights: lights1,
         vaultMasters: masters1
       };
     } else if (presetKey === 'rosette_epoch_rotator') {
       // 120 lights: Rotator was adjusted midway (Epoch #2)
+      var target2 = isEs ? 'NGC 2237 Roseta' : 'NGC 2237 Rosette';
       var lights2 = [];
       for (var r = 0; r < 60; r++) {
         lights2.push({
           id: 'LIGHT_ROSETTE_E1_' + (r + 1),
-          target: 'NGC 2237 Rosette',
+          target: target2,
           cameraModel: 'ASI2600MM Pro',
           exposure: 300,
           temperatureActual: -10.0,
@@ -541,14 +657,14 @@
       for (var r2 = 0; r2 < 60; r2++) {
         lights2.push({
           id: 'LIGHT_ROSETTE_E2_' + (r2 + 1),
-          target: 'NGC 2237 Rosette',
+          target: target2,
           cameraModel: 'ASI2600MM Pro',
           exposure: 300,
           temperatureActual: -10.0,
           gain: 100,
           offset: 50,
           filterName: 'OIII',
-          opticalEpoch: 2, // Rotated!
+          opticalEpoch: 2,
           rotationAngle: 90.0
         });
       }
@@ -574,17 +690,20 @@
       ];
 
       return {
-        name: 'Rosette Nebula (Rotator Adjustment / Optical Epoch Split)',
+        name: isEs
+          ? 'Nebulosa Roseta (ajuste de rotador / cambio de época óptica)'
+          : 'Rosette Nebula (Rotator Adjustment / Optical Epoch Split)',
         lights: lights2,
         vaultMasters: masters2
       };
     } else {
       // 100% Fully Calibrated Baseline
+      var target3 = isEs ? 'M42 Nebulosa de Orión' : 'M42 Orion Nebula';
       var lights3 = [];
       for (var c = 0; c < 60; c++) {
         lights3.push({
           id: 'LIGHT_M42_' + (c + 1),
-          target: 'M42 Orion Nebula',
+          target: target3,
           cameraModel: 'ASI2600MM Pro',
           exposure: 120,
           temperatureActual: -10.0,
@@ -615,7 +734,7 @@
         }
       ];
       return {
-        name: 'M42 Orion (100% Fully Covered)',
+        name: isEs ? 'M42 Orión (100% cubierta)' : 'M42 Orion (100% Fully Covered)',
         lights: lights3,
         vaultMasters: masters3
       };
@@ -623,14 +742,15 @@
   }
 
   // --- 7. Deterministic Lockfile Generator ---
-  function generateSessionLockfile(coverageResult, sessionName) {
-    sessionName = sessionName || 'Astrophotography Session';
+  function generateSessionLockfile(coverageResult, sessionName, lang) {
+    var isEs = (lang === 'es');
+    sessionName = sessionName || (isEs ? 'Sesión astrofotográfica' : 'Astrophotography Session');
     var dateIso = new Date().toISOString();
 
     var yamlLines = [
-      '# Calibration Vault Session Lockfile (v2.0.0)',
-      '# Generated: ' + dateIso,
-      '# Reproducible Astrophotographic Calibration Manifest',
+      isEs ? '# Lockfile de sesión de calibration-vault (v0.6.0)' : '# Calibration Vault Session Lockfile (v0.6.0)',
+      (isEs ? '# Generado: ' : '# Generated: ') + dateIso,
+      isEs ? '# Manifiesto reproducible de calibración astrofotográfica' : '# Reproducible Astrophotographic Calibration Manifest',
       '',
       'session:',
       '  name: "' + sessionName + '"',
@@ -663,7 +783,7 @@
     yamlLines.push('');
     yamlLines.push('missing_acquisition_plan:');
     if (coverageResult.acquisitionPlan.length === 0) {
-      yamlLines.push('  [] # All lights fully covered');
+      yamlLines.push(isEs ? '  [] # Todos los lights tienen cobertura completa' : '  [] # All lights fully covered');
     } else {
       coverageResult.acquisitionPlan.forEach(function (plan) {
         yamlLines.push('  - requirement: "' + plan.requirement + '"');
