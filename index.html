@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calibration Vault - Reproducible Astrophotographic Calibration Workbench v2.0.0</title>
+  <meta name="description" content="Reproducible vault and compatibility engine for astronomical calibration frames (Darks, Flats, Biases, Optical Epochs, Coverage Matrix).">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔭</text></svg>">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🔭</div>
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <h1>Calibration Vault</h1>
+          <span class="version-badge">v2.0.0</span>
+        </div>
+        <p style="font-size: 0.75rem; color: var(--text-dim);">Reproducible Astronomical Calibration & Lineage Management</p>
+      </div>
+    </div>
+    <div class="header-status">
+      <span>Compatibility Policy: <strong>Physical & Deterministic</strong></span>
+      <span class="status-badge ok" id="session-status-badge">● Vault Active</span>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="coverage">📊 Session Coverage & Acquisition Plan</button>
+    <button class="nav-tab" data-tab="simulator">🔬 2D Sensor FITS Simulator & Residuals</button>
+    <button class="nav-tab" data-tab="policy">⚙️ Compatibility Matching Policy</button>
+    <button class="nav-tab" data-tab="vault">🗄️ Vault Masters Inventory</button>
+    <button class="nav-tab" data-tab="lockfile">🔒 Session Lockfile & Export</button>
+  </nav>
+
+  <!-- Main Container -->
+  <main>
+
+    <!-- Session Coverage Summary Banner -->
+    <section class="coverage-banner">
+      <div class="coverage-metrics-group">
+        <div class="coverage-stat">
+          <span class="label">Total Lights</span>
+          <span class="val" id="lbl-total-lights">184</span>
+        </div>
+        <div class="coverage-stat">
+          <span class="label">Fully Covered</span>
+          <span class="val" id="lbl-covered-lights" style="color: var(--success);">173</span>
+        </div>
+        <div class="coverage-stat">
+          <span class="label">Missing Calibration</span>
+          <span class="val" id="lbl-missing-lights" style="color: var(--warning);">11</span>
+        </div>
+        <div class="coverage-stat">
+          <span class="label">Coverage Status</span>
+          <span class="val" id="lbl-coverage-pct">94.0%</span>
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="progress-coverage-fill" style="width: 94%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="min-width: 260px;">
+        <label class="control-label" for="select-session-preset" style="font-size: 0.75rem;">Session Scenario</label>
+        <select id="select-session-preset">
+          <option value="m31_partial">M31 Andromeda (184 lights: 11 missing 300s darks)</option>
+          <option value="rosette_epoch_rotator">Rosette Nebula (Rotator adjusted: Epoch #2 missing flats)</option>
+          <option value="m42_full">M42 Orion (100% Fully Calibrated Baseline)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Tab 1: Session Coverage & Plan -->
+    <section class="tab-pane active" id="pane-coverage">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>📊 Calibration Coverage Matrix</h2>
+            <span class="card-subtitle">Breakdown by Astronomical Target & Filters</span>
+          </div>
+
+          <div class="canvas-container">
+            <canvas id="canvas-coverage"></canvas>
+          </div>
+
+          <div class="callout" style="margin-bottom: 0;">
+            <strong>Vault Logic:</strong> A light frame is only marked <em>Fully Covered</em> if it has a mathematically valid Master Dark matching camera, gain, offset, binning, exposure and temperature ($\Delta T \le 1.0^\circ\text{C}$), plus a Master Flat matching the exact optical epoch and filter.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>📋 Missing Calibration Acquisition Plan</h2>
+            <span class="card-subtitle">What you need to shoot today</span>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Calibration Required</th>
+                <th>Priority</th>
+                <th>Impact</th>
+                <th>Action Recommendation</th>
+              </tr>
+            </thead>
+            <tbody id="plan-table-body">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: 2D Sensor Simulator & Residuals -->
+    <section class="tab-pane" id="pane-simulator">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>🔬 2D CCD/CMOS Sensor Calibration Simulator</h2>
+            <div class="btn-group" style="margin-top: 0;">
+              <button class="btn btn-sm btn-view-mode btn-primary" data-mode="calibrated">Calibrated</button>
+              <button class="btn btn-sm btn-view-mode" data-mode="raw_light">Raw Light</button>
+              <button class="btn btn-sm btn-view-mode" data-mode="master_dark">Master Dark</button>
+              <button class="btn btn-sm btn-view-mode" data-mode="master_flat">Master Flat</button>
+            </div>
+          </div>
+
+          <div class="canvas-container">
+            <canvas id="canvas-fits"></canvas>
+          </div>
+
+          <div class="canvas-container" style="height: 140px; margin-bottom: 0.75rem;">
+            <canvas id="canvas-profile"></canvas>
+          </div>
+          <p style="font-size: 0.75rem; color: var(--text-dim); text-align: center;">Normalized Radial Signal Profile across Sensor Diagonal (Vignetting & Residual Flatness)</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>⚙️ Acquisition & Master Calibration Controls</h2>
+            <span class="card-subtitle">Test physics tolerances & mismatch effects</span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Light Frame Exposure ($t_{\text{exp}}$)</span>
+              <span class="control-val" id="lbl-sim-exp">300 s</span>
+            </div>
+            <input type="range" id="slider-sim-exp" min="10" max="600" value="300" step="10">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Light Sensor Temperature ($T_{\text{light}}$)</span>
+              <span class="control-val" id="lbl-sim-temp">-10.0 °C</span>
+            </div>
+            <input type="range" id="slider-sim-temp" min="-25" max="15" value="-10" step="0.5">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Master Dark Temperature ($T_{\text{dark}}$)</span>
+              <span class="control-val" id="lbl-dark-temp">-10.0 °C</span>
+            </div>
+            <input type="range" id="slider-dark-temp" min="-25" max="15" value="-10" step="0.5">
+          </div>
+
+          <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
+            <label class="checkbox-group">
+              <input type="checkbox" id="chk-sim-gain-mismatch">
+              <span>Simulate Gain/Offset Mismatch (Wrong $e^-/\text{ADU}$ conversion pedestal)</span>
+            </label>
+            <label class="checkbox-group">
+              <input type="checkbox" id="chk-sim-epoch-mismatch">
+              <span>Simulate Optical Epoch / Rotator Mismatch (Rotated dust donuts & asymmetric vignetting)</span>
+            </label>
+          </div>
+
+          <div class="metrics-row" style="margin-top: 1rem;">
+            <div class="metric-tile">
+              <div class="label">Temperature Delta (&Delta;T)</div>
+              <div class="value" id="val-sim-deltat">0.0<span class="unit">°C</span></div>
+            </div>
+            <div class="metric-tile">
+              <div class="label">Dark Residual</div>
+              <div class="value" id="val-sim-residual">0.00<span class="unit">e⁻</span></div>
+            </div>
+            <div class="metric-tile">
+              <div class="label">Calibration Quality</div>
+              <div class="value" id="val-sim-score" style="color: var(--success);">100%</div>
+            </div>
+          </div>
+
+          <div class="callout" id="sim-status-msg" style="margin-bottom: 0;">
+            ✓ Calibration is mathematically optimal. Dark current cleanly cancelled, flat field uniform, zero residual rings.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Compatibility Matching Policy -->
+    <section class="tab-pane" id="pane-policy">
+      <div class="card" style="max-width: 800px; margin: 0 auto;">
+        <div class="card-header">
+          <h2>⚙️ Calibration Policy Configuration</h2>
+          <span class="card-subtitle">Adjust strictness criteria for calibration reuse</span>
+        </div>
+
+        <div class="callout">
+          <strong>Physics Rationale:</strong> CMOS sensors do not exhibit linear dark scaling because of temperature-dependent amplifier glow and fixed pattern noise. Changing optical rotators or disassembling the drawtube alters dust donut angles, rendering old flats invalid.
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem;">
+          <label class="checkbox-group">
+            <input type="checkbox" id="chk-exact-gain" checked>
+            <span><strong>Require Exact Gain:</strong> Reject master darks/biases if gain value does not match light frame.</span>
+          </label>
+          <label class="checkbox-group">
+            <input type="checkbox" id="chk-exact-offset" checked>
+            <span><strong>Require Exact Offset:</strong> Reject master frames if analog black level offset differs.</span>
+          </label>
+          <label class="checkbox-group">
+            <input type="checkbox" id="chk-exact-binning" checked>
+            <span><strong>Require Exact Binning:</strong> Disallow matching $1\times 1$ frames with $2\times 2$ masters.</span>
+          </label>
+          <label class="checkbox-group">
+            <input type="checkbox" id="chk-exact-exp" checked>
+            <span><strong>Require Exact Dark Exposure:</strong> Disallow dark scaling algorithms that ruin CMOS amp glow.</span>
+          </label>
+          <label class="checkbox-group">
+            <input type="checkbox" id="chk-optical-epoch" checked>
+            <span><strong>Enforce Optical Epochs & Rotator Alignment:</strong> Invalidate flats when optical train changes.</span>
+          </label>
+        </div>
+
+        <div class="control-group" style="margin-top: 1.5rem;">
+          <div class="control-label">
+            <span>Maximum Permissible Dark Temperature Delta ($\Delta T_{\max}$)</span>
+            <span class="control-val" id="val-max-temp">1.0°C</span>
+          </div>
+          <input type="range" id="slider-max-temp" min="0.1" max="5.0" value="1.0" step="0.1">
+          <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.35rem;">Typical recommendation: $\le 1.0^\circ\text{C}$ for regulated cooled CMOS/CCD.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Vault Masters Inventory -->
+    <section class="tab-pane" id="pane-vault">
+      <div class="card">
+        <div class="card-header">
+          <h2>🗄️ Master Calibration Frames in Vault</h2>
+          <span class="card-subtitle">Immutable repository of stacked masters with provenance</span>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Master Frame ID</th>
+              <th>Type</th>
+              <th>Camera</th>
+              <th>Exposure</th>
+              <th>Temp</th>
+              <th>Filter</th>
+              <th>Optical Epoch</th>
+            </tr>
+          </thead>
+          <tbody id="masters-table-body">
+            <!-- Rendered dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 5: Session Lockfile -->
+    <section class="tab-pane" id="pane-lockfile">
+      <div class="card">
+        <div class="card-header">
+          <h2>🔒 Deterministic Calibration Lockfile (`calibration.lock.yaml`)</h2>
+          <div class="btn-group">
+            <button class="btn btn-sm btn-primary" id="btn-copy-lockfile">Copy Lockfile</button>
+            <button class="btn btn-sm" id="btn-download-lockfile">Download YAML</button>
+          </div>
+        </div>
+
+        <textarea id="lockfile-text-area" rows="18" readonly></textarea>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p><strong>Calibration Vault v2.0.0</strong> — Designed by <a href="https://github.com/lorenhey" target="_blank" rel="noopener">Loren (@lorenhey)</a>. Licensed under the MIT License.</p>
+    <p style="margin-top: 0.35rem; color: var(--text-dim); font-size: 0.75rem;">A reproducible vault and mathematical matching engine for astronomical calibration frames.</p>
+  </footer>
+
+  <script src="js/calvault-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
