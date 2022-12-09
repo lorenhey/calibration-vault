@@ -2,6 +2,7 @@
  * calvault-engine.js - Astronomical Calibration Vault Engine v2.0.0
  * Pure JavaScript, offline-capable, deterministic astronomical calibration engine.
  * Author: Loren (lorenhey)
+ * License: CC0 1.0 Universal (Public Domain)
  */
 
 (function (root, factory) {
@@ -293,7 +294,10 @@
         var missingTypes = [];
         if (!darkCovered) {
           missingTypes.push('Dark');
-          var dKey = 'DARK: ' + (light.exposure || 300) + 's / ' + (light.temperatureActual !== undefined ? light.temperatureActual + '°C' : '-10°C') + ' / Gain ' + (light.gain || 100);
+          var dExpLabel = light.exposure !== undefined ? light.exposure + 's' : 'UNKNOWN';
+          var dTempLabel = light.temperatureActual !== undefined ? light.temperatureActual + '°C' : 'UNKNOWN';
+          var dGainLabel = light.gain !== undefined ? light.gain : 'UNKNOWN';
+          var dKey = 'DARK: ' + dExpLabel + ' / ' + dTempLabel + ' / Gain ' + dGainLabel;
           if (!missingRequirementsMap[dKey]) missingRequirementsMap[dKey] = { type: 'Dark', count: 0, desc: dKey };
           missingRequirementsMap[dKey].count++;
         }
@@ -319,6 +323,7 @@
       var req = missingRequirementsMap[k];
       acquisitionPlan.push({
         requirement: req.desc,
+        frameType: req.type,
         affectedFramesCount: req.count,
         urgency: req.type === 'Dark' ? 'HIGH' : 'CRITICAL'
       });
@@ -414,6 +419,10 @@
       expTime: expTime,
       tLight: tLight,
       tDark: tDark,
+      lightDarkRate: lightDarkRate,
+      masterDarkRate: masterDarkRate,
+      trueDarkSignal: trueDarkSignal,
+      subDarkSignal: subDarkSignal,
       darkResidualElectrons: darkResidual,
       vignettingCenter: vignettingCenter,
       vignettingCorner: vignettingCorner,
